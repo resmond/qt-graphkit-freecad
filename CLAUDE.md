@@ -1,6 +1,6 @@
 # CLAUDE.md - qt-graphkit-freecad
 
-FreeCAD addon for qt-graphkit (Phase 3 of the plan in qt-graphkit's design doc). Read README.md.
+FreeCAD addon for qt-graphkit (Phase 3 of the plan in `../qt-graphkit/docs/plan.md`). Read README.md.
 
 | Path | What | May import |
 |---|---|---|
