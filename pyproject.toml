@@ -1,0 +1,38 @@
+[project]
+name = "qt-graphkit-freecad"
+version = "0.0.1"
+description = "FreeCAD addon: the document's object graph in a qt-graphkit dock."
+readme = "README.md"
+license = "LGPL-2.1-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Richard Esmond" }]
+requires-python = ">=3.11"
+# Inside FreeCAD the addon uses FreeCAD's own Python, PySide6 and QtPy; qt-graphkit and
+# NodeGraphQt go to FreeCAD's AdditionalPythonPackages (scripts/dev-install.sh). This project
+# file only sets up the venv for the unit tests, which need no FreeCAD and no Qt.
+dependencies = ["qt-graphkit"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+qt-graphkit = { path = "../qt-graphkit", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+# FreeCAD's conventions: the module is "App", addon entry files are InitGui.py.
+"tests_freecad/*" = ["N803"]
+"InitGui.py" = ["N999"]
