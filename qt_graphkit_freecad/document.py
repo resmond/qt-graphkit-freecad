@@ -22,7 +22,7 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-from qt_graphkit.model import Edge, EdgeType, Graph, Node, NodeType, TypeRegistry
+from graphkit_core.model import Edge, EdgeType, Graph, Node, NodeType, TypeRegistry
 
 LINK, EXPRESSION = "LINK", "EXPRESSION"
 EDGE_TYPES = (EdgeType(LINK, "link"), EdgeType(EXPRESSION, "expression", style={"dash": True}))

@@ -2,7 +2,7 @@
 
 import pytest
 from fakes import FakeApp, Quantity, pad_document
-from qt_graphkit.sources import Capability, GraphEdit, GraphQuery, NotSupported
+from graphkit_core.sources import Capability, GraphEdit, GraphQuery, NotSupported
 
 from qt_graphkit_freecad.source import FreeCADSource
 

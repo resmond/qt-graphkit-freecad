@@ -16,8 +16,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from qt_graphkit.model import Node, Subgraph
-from qt_graphkit.sources import (
+from graphkit_core.model import Node, Subgraph
+from graphkit_core.sources import (
     Capability,
     GraphEdit,
     GraphQuery,
@@ -26,7 +26,7 @@ from qt_graphkit.sources import (
     QuerySpec,
     SourceDescription,
 )
-from qt_graphkit.sources.protocol import ANY
+from graphkit_core.sources.protocol import ANY
 
 from qt_graphkit_freecad import document as d
 

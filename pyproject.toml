@@ -10,13 +10,14 @@ requires-python = ">=3.11"
 # Inside FreeCAD the addon uses FreeCAD's own Python, PySide6 and QtPy; qt-graphkit and
 # NodeGraphQt go to FreeCAD's AdditionalPythonPackages (scripts/dev-install.sh). This project
 # file only sets up the venv for the unit tests, which need no FreeCAD and no Qt.
-dependencies = ["qt-graphkit"]
+dependencies = ["qt-graphkit", "graphkit-core"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
-# qt-graphkit needs graphkit-core (D20); without this line uv would look for it on PyPI.
+# graphkit-core holds the graph model and sources (D20); without this line uv would look for
+# it on PyPI.
 graphkit-core = { path = "../graphkit-core", editable = true }
 qt-graphkit = { path = "../qt-graphkit", editable = true }
 

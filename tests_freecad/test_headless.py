@@ -1,6 +1,6 @@
 """FreeCADSource against real FreeCAD documents (headless, FreeCADCmd)."""
 
-from qt_graphkit.sources import GraphEdit, GraphQuery, NotSupported
+from graphkit_core.sources import GraphEdit, GraphQuery, NotSupported
 
 from qt_graphkit_freecad.source import FreeCADSource
 
