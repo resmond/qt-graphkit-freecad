@@ -14,6 +14,8 @@ A FreeCAD addon: the active document's object graph in a live, editable graph vi
 - the property panel edits plain values (underlined) inside one FreeCAD undo transaction
   ("Graphkit: set Length"); read-only and expression-bound properties are not offered.
   Quantities show exact internal values ("12.345678 mm"), not the rounded display schema.
+- right-click a node → Show text: its properties in a read-only viewer beside it, a table per
+  property group with the type and notes (bound by an expression, read-only); it follows changes;
 - `FreeCADGui.graphkit_dock.gk` is the dock's scripting facade in FreeCAD's Python console.
 
 Status: Phase 3 of qt-graphkit's plan. Checked with FreeCAD 1.1-dev (226841e6cd, PySide6 6.11.3,

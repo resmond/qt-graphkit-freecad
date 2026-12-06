@@ -61,11 +61,23 @@ def run():
     pad = doc.getObject("Pad")
     check("panel edit written", pad.Reversed is True)
     check("one undo step", doc.UndoNames[:1] == ["Graphkit: set Reversed"], doc.UndoNames[:2])
+    refused = gk.show_text("Pad")
+    settle()
+    viewer = gw.sync.viewer("Pad").view if gk.texts_shown == ["Pad"] else None
+    text = viewer.doc.toPlainText() if viewer else ""
+    check("text viewer shows properties", not refused and "Reversed" in text, refused or text[:80])
     gk.layout()
     settle()
     mw.grab().save(os.path.join(OUT, "freecad-dock.png"))
+    gw.sync.node_graph.viewer().zoom_to_nodes([viewer, gw.sync.scene_node("Pad").view])
+    settle()
+    gw.grab().save(os.path.join(OUT, "freecad-text.png"))
     doc.undo()
     settle()
+    after = gw.sync.viewer("Pad").view.doc.toPlainText()
+    cells = after.splitlines()  # a table's cells are lines of the plain text
+    value = cells[cells.index("Reversed") + 1] if "Reversed" in cells else ""
+    check("text viewer follows undo", value == "False", value)
     check(
         "undo followed",
         gw.graph.node("Pad").properties["Reversed"] is False

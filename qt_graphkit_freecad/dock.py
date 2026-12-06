@@ -21,6 +21,7 @@ import FreeCADGui as Gui
 from qt_graphkit import _qt  # noqa: I001
 from qt_graphkit._qt import QtCore, QtWidgets
 
+from qt_graphkit_freecad import document as d  # no Qt
 from qt_graphkit_freecad.source import FreeCADSource  # no Qt
 
 # Loading NodeGraphQt makes Qt.py import every Qt module; in some FreeCAD environments a few
@@ -106,7 +107,7 @@ class GraphDock(QtWidgets.QDockWidget):
             self.graph_widget.status.setText("no document")
             return
         self.source = FreeCADSource(doc, App)
-        self.gk.open(self.source)
+        self.gk.open(self.source, d.PropertiesText(doc))  # text viewer: object properties
         self.gk.query("document")
         self.gk.layout()
         self.selection_from_freecad()

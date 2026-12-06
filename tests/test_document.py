@@ -53,3 +53,32 @@ def test_type_registry_colours_by_module():
     reg = d.type_registry(["PartDesign::Pad", "Sketcher::SketchObject", "Foo::Bar"])
     assert reg.node_type("PartDesign::Pad").style == {"color": "#3a6ea5"}
     assert reg.node_type("Foo::Bar").style == {}
+
+
+class Material:
+    def __str__(self):
+        return "<Material at 0x5b1f2b838370>"
+
+
+def test_properties_as_text_for_the_viewer():
+    from graphkit_core.model import Node
+
+    doc = pad_document()
+    text = d.PropertiesText(doc)
+    assert text.state(Node("Pad", "PartDesign::Pad", "Pad")).available
+    assert not text.state(Node("Gone", "X", "Gone")).offered  # not an object: no option
+    t = text.text(Node("Pad", "PartDesign::Pad", "Pad"))
+    lines = t.markdown.splitlines()
+    assert lines[:2] == ["**Pad**  ", "`Pad · PartDesign::Pad`"]
+    assert "| Label | Pad | String |  |" in lines  # group Base first, as FreeCAD lists it
+    assert "| Profile | Sketch | LinkSub |  |" in lines
+    assert "| Length | 12.0 mm | Length | = Params.len * 2 + mm |" in lines
+    assert "| Length2 | 0.0 mm | Length | read-only |" in lines
+    assert "| Shape | - | Part::PartShape |  |" in lines  # listed, not shown
+    assert not any("_Body" in line for line in lines)  # hidden link
+    assert lines.index("*Base*") < lines.index("*Pad*") and t.lines == len(lines)
+    doc.getObject("Pad")._props["ShapeMaterial"] = ["Materials::PropertyMaterial", Material()]
+    row = "| ShapeMaterial | - | Materials::Material |  |"
+    assert row in text.text(Node("Pad", "PartDesign::Pad", "Pad")).markdown.splitlines()
+    body = text.text(Node("Body", "PartDesign::Body", "Body")).markdown
+    assert "| Group | Sketch, Pad | LinkList |  |" in body

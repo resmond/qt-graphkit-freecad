@@ -96,3 +96,17 @@ def test_edits_go_through_undo(App, doc):
         assert s.graph.node("Pad").properties["Reversed"] is False  # the undo was followed
     finally:
         s.close()
+
+
+def test_properties_as_text(App, doc):
+    from graphkit_core.model import Node
+
+    from qt_graphkit_freecad.document import PropertiesText
+
+    _, _, pad, _ = pad_doc(App, doc)
+    t = PropertiesText(doc).text(Node("Pad", pad.TypeId, pad.Label))
+    lines = t.markdown.splitlines()
+    assert any(line.startswith("| Length | 12") and "= Params.len" in line for line in lines), lines
+    assert any(line.startswith("| Profile | Sketch") for line in lines), lines
+    assert "*Pad*" in lines and "*Base*" in lines, lines
+    assert not any(line.startswith("| _Body") for line in lines), lines

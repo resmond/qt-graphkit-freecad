@@ -13,11 +13,12 @@ class Quantity:
 
 
 class FakeObj:
-    def __init__(self, doc, name, type_id, label=None, props=None, modes=None):
+    def __init__(self, doc, name, type_id, label=None, props=None, modes=None, groups=None):
         self.Document, self.Name, self.TypeId = doc, name, type_id
         self.Label = label or name
         self._props = dict(props or {})  # name -> [type id, value]
         self._modes = dict(modes or {})
+        self._groups = dict(groups or {})  # name -> property group (default "Base")
         self.ExpressionEngine: list[tuple[str, str]] = []
 
     @property
@@ -32,6 +33,9 @@ class FakeObj:
 
     def getEditorMode(self, p):  # noqa: N802
         return self._modes.get(p, [])
+
+    def getGroupOfProperty(self, p):  # noqa: N802
+        return self._groups.get(p, "Base")
 
     @property
     def OutList(self):  # noqa: N802
@@ -129,6 +133,7 @@ def pad_document():
             "Shape": ["Part::PropertyPartShape", object()],
         },
         modes={"Length2": ["ReadOnly"]},
+        groups={"Profile": "Pad", "Length": "Pad", "Reversed": "Pad", "Length2": "Pad"},
     )
     pad.ExpressionEngine = [("Length", "Params.len * 2 + mm")]
     body = doc.add(

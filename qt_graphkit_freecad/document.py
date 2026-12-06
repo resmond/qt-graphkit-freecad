@@ -13,7 +13,12 @@ depends on, one per reason:
               that look like object names never make edges.
 
 Only ``Name``, ``Label``, ``TypeId``, ``PropertiesList``, ``getTypeIdOfProperty``,
-``getPropertyByName``, ``getEditorMode``, ``ExpressionEngine`` and ``OutList`` are used.
+``getPropertyByName``, ``getEditorMode``, ``ExpressionEngine`` and ``OutList`` are used, and
+``getGroupOfProperty`` for the text viewer.
+
+``PropertiesText`` gives the read-only text viewer (graphkit-core ``node_text``) an object's
+properties as Markdown tables, one per property group: value, short type and notes (bound by
+an expression, read-only). Links show the target's label and name.
 """
 
 from __future__ import annotations
@@ -23,6 +28,14 @@ from collections.abc import Iterable
 from typing import Any
 
 from graphkit_core.model import Edge, EdgeType, Graph, Node, NodeType, TypeRegistry
+from graphkit_core.node_text import (
+    AVAILABLE,
+    NONE,
+    NodeText,
+    TextState,
+    TextUnavailable,
+    table_markdown,
+)
 
 LINK, EXPRESSION = "LINK", "EXPRESSION"
 EDGE_TYPES = (EdgeType(LINK, "link"), EdgeType(EXPRESSION, "expression", style={"dash": True}))
@@ -230,3 +243,74 @@ def snapshot(objects: Iterable[Any]) -> Graph:
                 if e.target in g:
                     g.add_edge(e)
     return g
+
+
+# ---- the text viewer: an object's properties as tables ----------------------------------
+COLUMNS = ("Property", "Value", "Type", "Notes")
+NOT_SHOWN = "-"  # geometry, Python objects and the like: listed, value not shown
+_OBJECT_REPR = re.compile(r"<[^<>]* at 0x[0-9a-fA-F]+>")
+
+
+def short_type(type_id: str) -> str:
+    """``App::PropertyLength`` -> ``Length``; other modules keep theirs (``Part::...Shape``)."""
+    module, _, name = type_id.partition("::")
+    name = name.removeprefix("Property") or name
+    return name if module == "App" else f"{module}::{name}"
+
+
+def _label_of(target: Any) -> str:
+    name, label = getattr(target, "Name", "?"), getattr(target, "Label", "")
+    return f"{label} ({name})" if label and label != name else name
+
+
+def property_rows(obj: Any) -> list[tuple[str, list[tuple[str, str, str, str]]]]:
+    """(group, rows) in the order FreeCAD lists the properties; hidden ones left out."""
+    bound = dict(obj.ExpressionEngine or [])
+    groups: dict[str, list[tuple[str, str, str, str]]] = {}
+    for prop in obj.PropertiesList:
+        try:
+            type_id = obj.getTypeIdOfProperty(prop)
+            mode = obj.getEditorMode(prop)
+            if "Hidden" in mode or (
+                type_id.startswith("App::PropertyLink") and not is_link_type(type_id)
+            ):
+                continue
+            group_of = getattr(obj, "getGroupOfProperty", None)
+            group = (group_of(prop) if group_of else "") or "Base"
+            if type_id in SKIP_TYPES:
+                value = NOT_SHOWN
+            elif is_link_type(type_id):
+                value = ", ".join(_label_of(x) for x in link_targets(obj.getPropertyByName(prop)))
+            else:
+                v = _simple(obj.getPropertyByName(prop))
+                value = ", ".join(map(str, v)) if isinstance(v, list) else str(v)
+                if _OBJECT_REPR.fullmatch(value):  # "<Material at 0x...>": says nothing
+                    value = NOT_SHOWN
+        except Exception:  # noqa: BLE001 - a property FreeCAD cannot read is not shown
+            continue
+        notes = []
+        if prop in bound:
+            notes.append(f"= {bound[prop]}")
+        if "ReadOnly" in mode:
+            notes.append("read-only")
+        groups.setdefault(group, []).append((prop, value, short_type(type_id), "; ".join(notes)))
+    return list(groups.items())
+
+
+class PropertiesText:
+    """Built text for the text viewer: a document object's properties (node id = object Name).
+    Read on the GUI thread, like everything that touches the document."""
+
+    def __init__(self, doc: Any) -> None:
+        self.doc = doc
+
+    def state(self, node: Node) -> TextState:
+        return AVAILABLE if self.doc.getObject(node.id) is not None else NONE
+
+    def text(self, node: Node) -> NodeText:
+        obj = self.doc.getObject(node.id)
+        if obj is None:
+            raise TextUnavailable(f"{node.id}: not in the document")
+        where = f"{obj.Name} · {obj.TypeId}"
+        md, lines = table_markdown(obj.Label, COLUMNS, property_rows(obj), where)
+        return NodeText(node.id, obj.Label, md, lines, where)
