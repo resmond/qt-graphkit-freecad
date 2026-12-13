@@ -17,3 +17,10 @@ Rules:
   objects FreeCAD must not lose (manipulators, timers) referenced from a module.
 - Never copy FreeCAD source here; reference `FreeCAD@commit:path`.
 - Run `uv run pytest`, `FreeCADCmd tests_freecad/run.py` and `scripts/gui-check.sh` before committing.
+
+## Commands the user would run
+Don't give the user a command to copy and paste. Ask with the question dialog (AskUserQuestion): say
+in plain words what it does, show the exact command, and offer Yes and No (the dialog adds Other). On
+Yes, run exactly that with the Bash tool, its output also in `~/claude-logs/<name>.log`; one command
+per question. Only what needs the user's own terminal (a sudo password, an interactive login) is
+given as text. A refused or blocked command is not tried again another way.
