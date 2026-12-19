@@ -9,6 +9,7 @@
   <url type="repository" branch="main">https://github.com/resmond/qt-graphkit-freecad</url>
   <depend type="python">NodeGraphQt</depend>
   <depend type="python">Qt.py</depend>
+  <depend type="python" optional="true">pygments</depend>
   <content>
     <workbench>
       <name>Graphkit</name>
